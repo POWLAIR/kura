@@ -19,13 +19,14 @@ Mise en ligne de Kura sur Supabase, en région UE, puis branchement de Claude su
 ```bash
 pnpm exec supabase login
 pnpm exec supabase link --project-ref <ref>
-pnpm exec supabase db push          # applique supabase/migrations (vérifie la liste avant de valider)
+pnpm exec supabase db push --remote # applique supabase/migrations (vérifie la liste avant de valider)
 pnpm functions:deploy               # déploie les fonctions de supabase/functions : mcp, api, off-product, delete-account et notion-export (bundling côté Supabase)
 ```
 
 - **Secrets** : aucun n'est à configurer pour `mcp`, qui n'utilise que `SUPABASE_DB_URL`, fournie d'office aux Edge Functions. `api` lit en plus `SUPABASE_URL` et `SUPABASE_ANON_KEY`, fournies elles aussi ; son seul secret, `KURA_APP_ORIGINS`, ne sert qu'à l'app web (voir `docs/api.md`). `off-product` fonctionne sans secret ; `KURA_OFF_USER_AGENT` permet d'indiquer un contact à Open Food Facts (voir `docs/open-food-facts.md`). `delete-account` utilise `SUPABASE_SERVICE_ROLE_KEY`, fournie d'office elle aussi : c'est la seule fonction à s'en servir. `verify_jwt` est repris de `supabase/config.toml` : `false` pour `mcp`, `true` pour les autres.
 - **`packages/core`** : les fonctions l'importent hors de `supabase/functions` (import map `@kura/core`). `--use-api` l'embarque bien ; c'est vérifié au premier déploiement.
-- **Mot de passe de la base** : `db push` et `migration list --linked` passent par le rôle de connexion temporaire de la CLI. Une fois `supabase login` fait, ils n'ont pas besoin du mot de passe.
+- **CLI Supabase v3** : sans option, `db push`, `migration list` et `gen types` visent la base locale ; `--remote` vise le projet lié. `link --project-ref` ne change pas. Tout ce qui modifie le projet en ligne (`db push`, `functions deploy`, `functions delete`, `secrets set`/`unset`) demande une confirmation, et Entrée vaut « non » : taper `y`. Hors d'un terminal, et donc depuis Claude Code, ces commandes échouent sans `--yes` ; elles se lancent à la main.
+- **Mot de passe de la base** : `db push --remote` et `migration list --remote` passent par le rôle de connexion temporaire de la CLI. Une fois `supabase login` fait, ils n'ont pas besoin du mot de passe.
 
 Vérification : sans clé, la fonction doit répondre `401`.
 
@@ -126,7 +127,7 @@ Vérification : `select changes, synced_changes, synced_at, last_error from noti
 
 - **Fonction retirée du dépôt** : `pnpm functions:deploy` ne supprime rien en ligne. `pnpm exec supabase functions delete <nom>`, puis retirer ses secrets (`supabase secrets unset`). Fait pour `recipes` et `ANTHROPIC_API_KEY` après l'issue #79.
 
-- **Nouvelle migration** : `pnpm exec supabase db push`, après merge sur `main`.
+- **Nouvelle migration** : `pnpm exec supabase db push --remote`, après merge sur `main`.
 - **Nouvelle version de la fonction** : `pnpm functions:deploy`.
 - **Clé compromise ou perdue** : `KURA_ENV_FILE=.env.production pnpm mcp:key --revoke <12 premiers caractères>`, puis crée une nouvelle clé et mets-la à jour dans le connecteur.
 - **Dernière utilisation d'une clé** : `api_key.last_used_at`, dans le Table Editor.

@@ -141,6 +141,6 @@ Critère de fin : six états déclenchés.
 ## À chaque issue
 
 - `pnpm check` avant tout commit ; tests pgTAP pour chaque table ou RPC ; tests Deno pour chaque Edge Function.
-- Migration : jamais modifier une migration mergée ; `supabase db push` lancé à la main après merge.
+- Migration : jamais modifier une migration mergée ; `supabase db push --remote` lancé à la main après merge.
 - Nouvelle fonction ou nouveau secret : `pnpm functions:deploy`, `supabase secrets set`, et `docs/deploiement.md` à jour.
 - Un service externe en plus : vérifier qu'il figure dans la section Sécurité de la conception.
