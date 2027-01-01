@@ -25,9 +25,9 @@
     "notion:setup": "pnpm --filter @kura/scripts notion:setup"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.7",
-    "supabase": "^2.120.0",
-    "typescript": "^7.0.2"
+    "@biomejs/biome": "^2.6.12",
+    "supabase": "^3.8.0",
+    "typescript": "^7.1.2"
   },
   "devEngines": {
     "runtime": {
